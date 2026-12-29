@@ -2,105 +2,88 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spring flower</title>
-<meta name="description" content="Drag a weight on a spring and its motion draws a flower in polar coordinates. Try real springs, other planets, friction and layered flowers.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<meta name="description" content="Drag a weight on a spring and its motion draws a flower in polar coordinates. Pick a flower type and change the trail color.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
-:root{--bg:#fff;--ink:#2a1533;--sun:#ffcb45;--pet:#cf1767;--two:#f2762e;--line:color-mix(in srgb,var(--ink) 25%,transparent)}
+:root{--bg:#fbf8f3;--ink:#33293a;--trail:hsl(335 50% 48%);--line:color-mix(in srgb,var(--ink) 20%,transparent)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.eq{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
-h1{font-size:clamp(26px,3.6vw,36px)}h2{font-size:22px;margin-bottom:10px}p{margin:0;max-width:66ch}
-.band{padding:clamp(18px,2.6vw,32px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
-svg{display:block;width:100%}svg text{font:700 14px "Nunito Sans",system-ui,sans-serif;fill:var(--ink)}
-:focus-visible{outline:3px solid var(--pet);outline-offset:3px}
-.top{background:var(--sun)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,2.3fr);gap:8px 20px;align-items:center;margin-top:10px}
-.stage canvas{display:block;width:100%;max-width:58vh;aspect-ratio:1;margin:auto}
-#sp{max-height:58vh}.gr{display:grid;gap:10px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:clamp(18px,3vw,32px) max(4vw,16px) 48px}
+h1,h2,.eq{font-family:Fredoka,system-ui,sans-serif;font-weight:500;line-height:1.15;margin:0}
+h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:19px;margin:22px 0 8px}p{margin:0;max-width:66ch}
+svg{display:block;width:100%}svg text{font:400 14px "Nunito Sans",system-ui,sans-serif;fill:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{display:flex;flex-wrap:wrap;gap:8px}
+button{font:400 15px "Nunito Sans",system-ui,sans-serif;min-height:44px;padding:4px 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,2fr);gap:8px 24px;align-items:center;margin-top:14px}
+canvas{display:block;width:100%;max-width:56vh;aspect-ratio:1;margin:auto}
+#sp{max-height:50vh}.gr{display:grid;gap:18px}
 #mass{cursor:grab;touch-action:none}#mass:active{cursor:grabbing}
-.eq{font-size:clamp(18px,2.4vw,25px);text-align:center;margin-top:8px}.say{text-align:center;margin:2px auto 0}
-.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--line);margin-top:10px}
-.key{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-top:4px}
+.eq{font-size:22px;text-align:center;margin-top:6px;max-width:none}.say{text-align:center;margin:2px auto 16px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px 32px}
+label{display:flex;justify-content:space-between;gap:8px;font-weight:700}input{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+#hue{appearance:none;-webkit-appearance:none;height:14px;margin:15px 0;border-radius:7px;background:linear-gradient(90deg,hsl(0 50% 55%),hsl(60 50% 55%),hsl(120 50% 55%),hsl(180 50% 55%),hsl(240 50% 60%),hsl(300 50% 55%),hsl(360 50% 55%))}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--trail);border:3px solid var(--ink);cursor:pointer}
+#hue::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--trail);border:3px solid var(--ink);cursor:pointer}
+details{border-top:1px solid var(--line);margin-top:22px}details+details{margin-top:0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{font:500 18px Fredoka,system-ui,sans-serif;padding:12px 0;cursor:pointer}details>div{padding-bottom:18px}details p+p{margin-top:10px}
 @media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}.gr{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gr text{font-size:22px}}
-</style></head><body>
-<section class="band top"><div class="in">
+</style></head><body><main>
 <h1>A spring that draws flowers</h1>
-<p>Drag the weight and let go. The spring moves the pen in and out while the page turns.</p>
+<p>Drag the weight and let go, or pick a flower to see a different pattern.</p>
+<div class="btn" id="fp" style="margin-top:14px"></div>
 <div class="stage">
 <svg id="sp" viewBox="0 0 160 330" role="img" aria-label="A weight hanging on a spring. Drag it up or down.">
-<path d="M30 14H130" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
-<path d="M8 170H152" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/><text x="4" y="163">rest</text>
-<path id="coil" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-<g id="mass"><rect x="38" y="-26" width="84" height="52" rx="12" fill="var(--pet)"/><text id="mt" x="80" y="6" text-anchor="middle" style="fill:var(--bg);font-size:16px"></text></g></svg>
+<path d="M35 14H125" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+<path d="M12 170H148" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>
+<path id="coil" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+<g id="mass"><rect x="44" y="-24" width="72" height="48" rx="12" fill="var(--ink)"/><text x="80" y="5" text-anchor="middle" style="fill:var(--bg);font-size:16px">drag</text></g></svg>
 <canvas id="fl" width="900" height="900" role="img" aria-label="The flower drawn by the spring in polar coordinates"></canvas>
 <div class="gr">
-<svg viewBox="0 0 300 165" role="img" aria-label="Position of the weight over time"><text x="6" y="18">position over time</text><path d="M6 92H294" stroke="var(--line)" stroke-width="2"/><path id="wave" fill="none" stroke="var(--pet)" stroke-width="3" stroke-linejoin="round"/><circle id="dot" r="5" fill="var(--ink)"/></svg>
-<svg viewBox="0 0 300 165" role="img" aria-label="Force against stretch. The shaded area is the stored energy."><text x="6" y="18">force vs stretch</text><path id="area" fill="var(--pet)" fill-opacity=".35"/><path d="M8 30V152H294" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M8 152L288 34" stroke="var(--pet)" stroke-width="3"/><circle id="fd" r="5" fill="var(--ink)"/><text x="292" y="144" text-anchor="end">area = ½kx²</text></svg>
+<svg viewBox="0 0 300 150" role="img" aria-label="Position of the weight over time"><text x="6" y="16">position over time</text><path d="M6 86H294" stroke="var(--line)" stroke-width="2"/><path id="wave" fill="none" stroke="var(--trail)" stroke-width="2.5" stroke-linejoin="round"/><circle id="dot" r="4.5" fill="var(--ink)"/></svg>
+<svg viewBox="0 0 300 150" role="img" aria-label="Force against stretch. The shaded area is the stored energy."><text x="6" y="16">force vs stretch</text><path id="area" fill="var(--trail)" fill-opacity=".22"/><path d="M8 28V138H294" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M8 138L288 32" stroke="var(--trail)" stroke-width="2.5"/><circle id="fd" r="4.5" fill="var(--ink)"/></svg>
 </div></div>
-<p class="eq" id="eq" style="max-width:none"></p><p class="say" id="say" aria-live="polite"></p>
-<div class="bar" role="img" aria-label="Stored energy and motion energy trade back and forth"><i id="pe" style="background:var(--pet)"></i><i id="ke" style="background:var(--ink)"></i></div>
-<div class="key"><span id="pt"></span><span id="kt" style="text-align:right"></span></div>
-</div></section>
-<style>
-.btn{display:flex;flex-wrap:wrap;gap:8px}h2+.btn{margin-bottom:22px}
-button{font:700 15px "Nunito Sans",system-ui,sans-serif;min-height:44px;padding:4px 16px;border-radius:22px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-align:left;line-height:1.2}
-button small{display:block;font-weight:400;font-size:13px}button:hover{background:var(--line)}button.on{background:var(--pet);border-color:var(--pet);color:var(--bg)}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px 28px;margin-bottom:22px}
-.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:700}.ctl input,.ctl select{width:100%;height:44px;margin:0;accent-color:var(--pet)}
-.ctl select{font:16px "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:0 10px}
-</style>
-<section class="band"><div class="in">
-<h2>Pick a flower</h2><div class="btn" id="fp"></div>
-<h2>Pick a real spring</h2><div class="btn" id="rp" style="margin-bottom:6px"></div>
-<p style="font-size:14px;margin-bottom:22px">The two lab springs use the slopes from my Hooke's Law lab. The rest are rough typical values.</p>
-<h2>Change the spring</h2>
+<p class="eq" id="eq"></p><p class="say" id="say" aria-live="polite"></p>
 <div class="ctl">
+<div><label for="hue">Trail color</label><input type="range" id="hue" min="0" max="360" step="1" value="335"></div>
 <div><label for="k">Spring constant <span id="kv"></span></label><input type="range" id="k" min="0" max="1" step="0.001"></div>
-<div><label for="m">Mass <span id="mv"></span></label><input type="range" id="m" min="0" max="1" step="0.001"></div>
-<div><label for="a">Pull <span id="av"></span></label><input type="range" id="a" min="0.05" max="0.3" step="0.01"></div>
-<div><label for="b">Friction <span id="bv"></span></label><input type="range" id="b" min="0" max="0.3" step="0.02"></div>
-<div><label for="c">Springs</label><select id="c"><option value="1">One spring</option><option value="2">Two side by side (k doubles)</option><option value="0.5">Two end to end (k halves)</option></select></div>
-<div><label for="g">Gravity</label><select id="g"><option value="9.8">Earth, 9.8 N/kg</option><option value="1.6">Moon, 1.6 N/kg</option><option value="3.7">Mars, 3.7 N/kg</option><option value="24.8">Jupiter, 24.8 N/kg</option></select></div>
 </div>
-<h2>Change the flower</h2>
+<div class="btn" style="margin-top:6px"><button id="play">Pause</button><button id="again">Draw again</button></div>
+<details><summary>More options</summary><div>
 <div class="ctl">
-<div><label for="l">Layers <span id="lv"></span></label><input type="range" id="l" min="1" max="8" step="1"></div>
-<div><label for="o">Open center <span id="ov"></span></label><input type="range" id="o" min="0" max="1.5" step="0.1"></div>
-<div><label for="q">Add a small second spring</label><select id="q"><option value="0">Off</option><option value="2">2 times faster</option><option value="3">3 times faster</option><option value="5">5 times faster</option></select></div>
-<div><label for="s">Playback speed <span id="sv"></span></label><input type="range" id="s" min="0.25" max="3" step="0.25"></div>
+<div><label for="m">Mass <span id="mv"></span></label><input type="range" id="m" min="0" max="1" step="0.001"></div>
+<div><label for="b">Friction <span id="bv"></span></label><input type="range" id="b" min="0" max="0.3" step="0.02"></div>
+<div><label for="s">Speed <span id="sv"></span></label><input type="range" id="s" min="0.25" max="2" step="0.25"></div>
 </div>
-<div class="btn"><button id="play">Pause</button><button id="again">Draw again</button><button id="rnd">Surprise me</button><button id="save">Save picture</button></div>
-</div></section>
-<style>.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:16px 24px}.num b{display:block;font:600 26px/1.15 Fredoka,system-ui,sans-serif}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 36px}</style>
-<section class="band top"><div class="in"><h2>This spring in numbers</h2><div class="num" id="num"></div><p id="gn" style="margin-top:14px"></p></div></section>
-<section class="band"><div class="in two">
-<div><h2>Why it makes a flower</h2><p>A spring bounces as x = A cos(ωt), where ω = √(k/m). Use x as the radius r and turn the page 1 radian per second, so θ = t. That gives r = A cos(nθ), a rose curve. When n is odd you get n petals. When n is even you get 2n.</p></div>
-<div><h2>Where the integral comes in</h2><p>A spring pulls harder the farther you stretch it: F = kx. The work to stretch it is the area under that line, ∫kx dx = ½kx². That stored energy turns into motion and back again on every bounce.</p></div>
-<div><h2>Why gravity doesn't change it</h2><p>On Jupiter the weight hangs lower, but it bounces around that new rest point with the same ω = √(k/m). There is no g in that formula, so the flower stays the same on every planet.</p></div>
-</div></section>
-<section class="band top"><div class="in"><h2>Color theme</h2><div class="btn" id="th" style="margin:0"></div></div></section>
+<h2>Try a real spring</h2><div class="btn" id="rp"></div>
+<p style="font-size:14px;margin-top:8px">The two lab springs use the slopes from my Hooke's Law lab. The rest are rough typical values.</p>
+<h2>Background</h2><div class="btn" id="th"></div>
+</div></details>
+<details><summary>How it works</summary><div>
+<p>A spring bounces as x = A cos(ωt), where ω = √(k/m). Use x as the radius and turn the page 1 radian per second, and you get r = A cos(nθ), a rose curve. When n is odd it has n petals. When n is even it has 2n.</p>
+<p>The shaded area under the force line is ∫kx dx = ½kx², the energy stored in the spring.</p>
+</div></details>
+</main>
 <script>{
 const $=i=>document.getElementById(i),pi=Math.PI;
-// name, k, layers, open center, second spring
-const F=[['Simple',9,1,0,0],['Daisy',169,2,0,0],['Dahlia',64,7,0,0],['Lace',25,4,0,3],['Sunflower',256,5,.6,0],['Orchid',9,6,.4,2],['Snowflake',36,3,.3,5],['Never closes',7.3,1,0,0]];
+// name, k in N/m, layers, open center, second spring
+const F=[['Simple',9,1,0,0],['Clover',4,1,0,0],['Daisy',169,1,0,0],['Layered',25,4,0,0],['Orchid',9,4,.4,2],['Lace',25,2,0,3],['Never closes',7.3,1,0,0]];
 // name, k in N/m, mass in kg
 const R=[['Slinky',1,.25],['My lab spring',23.2,.5],['My lab rubber band',52.9,.5],['Bungee cord',80,70],['Trampoline',5000,60],['Car suspension',25000,350]];
-// name, page, ink, band, petals, inner petals
-const T=[['Marigold','#ffffff','#2a1533','#ffcb45','#cf1767','#f2762e'],['Ocean','#ffffff','#06283d','#8fdcf0','#0b5fa5','#0f9d8a'],['Night garden','#160d2b','#f6ecff','#24143f','#ff7ab8','#8fa2ff'],['Sunset','#fff6ef','#40122a','#ffa27a','#a3154f','#6a2bb0'],['Meadow','#ffffff','#12331d','#bfe58a','#c22a5b','#1f7a3d'],['Ink','#ffffff','#111111','#ececec','#111111','#777777']];
+// name, background, ink, trail lightness
+const T=[['Cream','#fbf8f3','#33293a',48],['White','#ffffff','#222222',48],['Sage','#e9efe6','#26382c',42],['Night','#1f1b2b','#ece7f2',70]];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const st={k:64,m:1,A:.3,b:0,c:1,g:9.8,L:7,o:0,q:0,s:1.5};
-let th=0,t=0,run=false,drag=false,last=0,lay=[];
-const w=()=>Math.sqrt(st.k*st.c/st.m),whole=()=>Math.abs(w()-Math.round(w()))<.002&&w()>.5;
+const st={k:9,m:1,A:.3,b:0,L:1,o:0,q:0,s:1};
+let th=0,hue=335,trail=[[0,335]],t=0,run=false,drag=false,last=0,lay=[];
+const w=()=>Math.sqrt(st.k/st.m),whole=()=>Math.abs(w()-Math.round(w()))<.002&&w()>.5;
 const osc=(W,u)=>{const b=Math.min(st.b,W*.9);if(!b)return Math.cos(W*u);const d=Math.sqrt(W*W-b*b);return Math.exp(-b*u)*(Math.cos(d*u)+b/d*Math.sin(d*u))};
 const X=u=>st.A*osc(w(),u);
 const pen=u=>(Math.abs(st.A)*st.o+X(u)+(st.q?st.A*.35*osc(w()*st.q,u):0))/(.3*(1+st.o+(st.q?.35:0)))*425;
-const half=()=>Math.round(w())%2===1&&!st.o&&st.q!==2;
-const end=()=>st.b?8*pi:whole()?(half()?pi:2*pi):w()>25?2*pi:12*pi;
-const fmt=v=>v>=1000?Math.round(v).toLocaleString('en-US'):v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);
+const end=()=>st.b?8*pi:whole()?(Math.round(w())%2===1&&!st.o&&st.q!==2?pi:2*pi):w()>25?2*pi:12*pi;
 const sig=v=>+v.toPrecision(2),KM=[1,40000],MM=[.1,500];
 const up=(r,s)=>sig(r[0]*(r[1]/r[0])**s),dn=(r,v)=>Math.log(v/r[0])/Math.log(r[1]/r[0]);
-const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,f)=>'rgb('+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*f)).join()+')';
+const col=(h,f)=>`hsl(${h},50%,${T[th][3]+f*14}%)`;
 const cx=$('fl').getContext('2d');
 function plan(){
  const n=w(),E=end(),N=Math.min(9000,Math.ceil(E*Math.max(40,n*Math.max(1,st.q)*7))),P=whole()?(st.o||Math.round(n)%2?1:2)*Math.round(n):n,r=[];
@@ -108,66 +91,58 @@ function plan(){
  lay=Array.from({length:st.L},(_,j)=>{const f=1-j*.8/st.L,a=j*pi/P;return r.map(([u,v])=>[v*f*Math.cos(u+a),-v*f*Math.sin(u+a)])});
 }
 function flower(){
- const c=T[th],E=end(),done=t>=E-1e-6,p=Math.max(1,Math.floor((lay[0].length-1)*Math.min(1,t/E)));
- cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.fillStyle=c[3];cx.fillRect(0,0,900,900);cx.translate(450,450);
- cx.strokeStyle=c[2];cx.globalAlpha=.2;cx.lineWidth=2;
- for(const r of[142,283,425]){cx.beginPath();cx.arc(0,0,r,0,2*pi);cx.stroke()}
+ const c=T[th],E=end(),done=t>=E-1e-6,M=lay[0].length-1,at=u=>Math.floor(M*Math.min(1,u/E)),p=Math.max(1,at(t));
+ cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,900,900);cx.translate(450,450);cx.lineJoin=cx.lineCap='round';
+ cx.strokeStyle=c[2];cx.globalAlpha=.12;cx.lineWidth=2;
+ for(const r of[212,425]){cx.beginPath();cx.arc(0,0,r,0,2*pi);cx.stroke()}
  cx.beginPath();cx.moveTo(-440,0);cx.lineTo(440,0);cx.moveTo(0,-440);cx.lineTo(0,440);cx.stroke();
- cx.lineJoin='round';
- lay.forEach((q,j)=>{const f=st.L>1?j/(st.L-1):0;cx.beginPath();cx.moveTo(q[0][0],q[0][1]);for(let i=1;i<=p;i++)cx.lineTo(q[i][0],q[i][1]);
-  cx.fillStyle=cx.strokeStyle=mix(c[4],c[5],f);cx.globalAlpha=st.b||!whole()?.05:st.L>1?.3:.22;cx.fill();
-  cx.globalAlpha=1;cx.lineWidth=st.L>3?4:6;cx.stroke()});
- if(!done){const v=pen(t),x=v*Math.cos(t),y=-v*Math.sin(t);cx.strokeStyle=cx.fillStyle=c[2];cx.lineWidth=3;cx.beginPath();cx.moveTo(0,0);cx.lineTo(x,y);cx.stroke();cx.beginPath();cx.arc(x,y,13,0,2*pi);cx.fill()}
+ lay.forEach((q,j)=>{const f=st.L>1?j/(st.L-1):0;
+  trail.forEach(([u,h],i)=>{const a=at(u),z=Math.min(p,i+1<trail.length?at(trail[i+1][0]):M);if(z<=a)return;
+   cx.beginPath();cx.moveTo(q[a][0],q[a][1]);for(let n=a+1;n<=z;n++)cx.lineTo(q[n][0],q[n][1]);
+   cx.strokeStyle=cx.fillStyle=col(h,f);
+   if(done&&trail.length===1&&whole()&&!st.b){cx.globalAlpha=.1;cx.fill()}
+   cx.globalAlpha=1;cx.lineWidth=4;cx.stroke()})});
+ if(!done){const v=pen(t),x=v*Math.cos(t),y=-v*Math.sin(t);cx.strokeStyle=cx.fillStyle=c[2];cx.globalAlpha=.4;cx.lineWidth=2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(x,y);cx.stroke();cx.globalAlpha=1;cx.beginPath();cx.arc(x,y,10,0,2*pi);cx.fill()}
 }
-const coil=(x,a,b)=>`M${x} ${a}`+Array.from({length:15},(_,i)=>`L${i===14?x:x+(i%2?-15:15)} ${(a+(b-a)*(i+1)/15).toFixed(1)}`).join('');
 function draw(){
- const x=X(t),y=170+x*330,bot=y-26,mid=(14+bot)/2;
- $('coil').setAttribute('d',st.c===2?coil(56,14,bot)+coil(104,14,bot):st.c<1?coil(80,14,mid)+`M56 ${mid}H104`+coil(80,mid,bot):coil(80,14,bot));
+ const x=X(t),y=170+x*330,bot=y-24;
+ $('coil').setAttribute('d','M80 14'+Array.from({length:15},(_,i)=>`L${i===14?80:i%2?66:94} ${(14+(bot-14)*(i+1)/15).toFixed(1)}`).join(''));
  $('mass').setAttribute('transform',`translate(0 ${y.toFixed(1)})`);
  const W=8*pi/w(),o=Math.max(0,t-W);let d='';
- for(let i=0;i<=200;i++)d+=(i?'L':'M')+(6+1.44*i).toFixed(1)+' '+(92-X(o+W*i/200)*200).toFixed(1);
- $('wave').setAttribute('d',d);$('dot').setAttribute('cx',6+288*(t-o)/W);$('dot').setAttribute('cy',92-x*200);
- const e=Math.abs(x)/.3,h=8+280*e,v=152-118*e;$('area').setAttribute('d',`M8 152H${h}V${v}Z`);$('fd').setAttribute('cx',h);$('fd').setAttribute('cy',v);
- const K=st.k*st.c,z=1e-4,vel=(X(t+z)-X(t-z))/(2*z),pe=K*x*x/2,ke=t?st.m*vel*vel/2:0,E0=K*st.A*st.A/2;
- $('pe').style.width=Math.min(100,pe/E0*100)+'%';$('ke').style.width=Math.min(100,ke/E0*100)+'%';
- $('pt').textContent=`Stored in spring: ${fmt(pe)} J`;$('kt').textContent=`Energy of motion: ${fmt(ke)} J`;
+ for(let i=0;i<=200;i++)d+=(i?'L':'M')+(6+1.44*i).toFixed(1)+' '+(86-X(o+W*i/200)*180).toFixed(1);
+ $('wave').setAttribute('d',d);$('dot').setAttribute('cx',6+288*(t-o)/W);$('dot').setAttribute('cy',86-x*180);
+ const e=Math.abs(x)/.3,h=8+280*e,v=138-106*e;$('area').setAttribute('d',`M8 138H${h}V${v}Z`);$('fd').setAttribute('cx',h);$('fd').setAttribute('cy',v);
  flower();
 }
 function label(){
- const K=st.k*st.c,n=w(),N=Math.round(n),A=Math.abs(st.A),e=whole(),neg=st.A<0;
- $('k').value=dn(KM,st.k);$('m').value=dn(MM,st.m);$('a').value=A;$('b').value=st.b;$('c').value=st.c;$('g').value=st.g;$('l').value=st.L;$('o').value=st.o;$('q').value=st.q;$('s').value=st.s;
- $('kv').textContent=st.k.toLocaleString('en-US')+' N/m';$('mv').textContent=$('mt').textContent=st.m+' kg';$('av').textContent=A.toFixed(2)+' m';$('bv').textContent=st.b?st.b.toFixed(2):'off';$('lv').textContent=st.L;$('ov').textContent=st.o?st.o.toFixed(1):'off';$('sv').textContent=st.s+'×';
- const nt=e?(N===1?'':N):n.toFixed(2),n2=e?N*st.q:(n*st.q).toFixed(2),op=neg?' − ':' + ';
- $('eq').textContent=st.b?'Friction shrinks every bounce':`r = ${st.o?(A*st.o).toFixed(2)+op:neg?'−':''}${A.toFixed(2)} cos(${nt}θ)${st.q?op+(A*.35).toFixed(2)+` cos(${n2}θ)`:''}`;
- $('say').textContent=st.b?'The pen spirals in as the spring loses energy.':n>25?`${n.toFixed(0)} bounces per turn. Add mass to slow it down.`:!e?`${n.toFixed(2)} bounces per turn, so the petals keep shifting.`:st.o||st.q||st.L>1?`${N} bounces per turn${st.L>1?', repeated in '+st.L+' layers':''}.`:N===1?'One bounce per turn makes a circle.':`${N} bounces per turn makes ${N%2?N:2*N} petals.`;
- const per=2*pi/n,pl=$('g').selectedOptions[0].text.split(',')[0];
- $('num').innerHTML=[[fmt(K)+' N/m','total spring constant'],[fmt(per)+' s','time for one bounce'],[fmt(1/per)+' Hz','bounces per second'],[fmt(A*n)+' m/s','top speed'],[fmt(K*A)+' N','spring force at full pull'],[fmt(K*A*A/2)+' J','energy']].map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
- $('gn').textContent=`On ${pl==='Moon'?'the Moon':pl}, gravity stretches this spring by mg/k = ${fmt(st.m*st.g/K)} m before it even starts bouncing. The forces and energy here are measured from that rest point.`;
- [...$('fp').children].forEach((q,i)=>{const f=F[i];q.classList.toggle('on',st.k===f[1]&&st.m===1&&st.c===1&&!st.b&&st.L===f[2]&&st.o===f[3]&&st.q===f[4])});
+ const n=w(),N=Math.round(n),A=Math.abs(st.A),e=whole(),neg=st.A<0,op=neg?' − ':' + ';
+ $('k').value=dn(KM,st.k);$('m').value=dn(MM,st.m);$('b').value=st.b;$('s').value=st.s;
+ $('kv').textContent=st.k.toLocaleString('en-US')+' N/m';$('mv').textContent=st.m+' kg';$('bv').textContent=st.b?st.b.toFixed(2):'off';$('sv').textContent=st.s+'×';
+ $('eq').textContent=st.b?'Friction shrinks every bounce':`r = ${st.o?(A*st.o).toFixed(2)+op:neg?'−':''}${A.toFixed(2)} cos(${e?(N===1?'':N):n.toFixed(2)}θ)${st.q?op+(A*.35).toFixed(2)+` cos(${e?N*st.q:(n*st.q).toFixed(2)}θ)`:''}`;
+ $('say').textContent=st.b?'The pen spirals in as the spring loses energy.':n>25?`${n.toFixed(0)} bounces per turn. Add mass to slow it down.`:!e?`${n.toFixed(2)} bounces per turn, so the petals keep shifting.`:st.o||st.q||st.L>1?`${N} bounces per turn`+(st.L>1?`, repeated in ${st.L} layers`:'')+(st.q?', plus a small faster spring.':'.'):N===1?'One bounce per turn makes a circle.':`${N} bounces per turn makes ${N%2?N:2*N} petals.`;
+ [...$('fp').children].forEach((q,i)=>{const f=F[i];q.classList.toggle('on',st.k===f[1]&&st.m===1&&!st.b&&st.L===f[2]&&st.o===f[3]&&st.q===f[4])});
  [...$('rp').children].forEach((q,i)=>q.classList.toggle('on',st.k===R[i][1]&&st.m===R[i][2]));
 }
 const btn=()=>$('play').textContent=run?'Pause':'Play';
 function tick(now){if(!run)return;t+=Math.min(.05,(now-last)/1000)*st.s;last=now;if(t>=end()){t=end();run=false;btn()}draw();if(run)requestAnimationFrame(tick)}
 function go(){if(!run){run=true;last=performance.now();requestAnimationFrame(tick)}btn()}
-function start(force){label();plan();if(still&&!force){run=false;t=end();draw();btn();return}t=0;draw();go()}
-function theme(i,save){th=i;const c=T[i],r=document.documentElement.style;['--bg','--ink','--sun','--pet','--two'].forEach((v,j)=>r.setProperty(v,c[j+1]));[...$('th').children].forEach((q,j)=>q.classList.toggle('on',i===j));if(save){try{localStorage.setItem('springTheme',i)}catch(e){}draw()}}
-$('fp').innerHTML=F.map(f=>`<button>${f[0]}</button>`).join('');
-$('rp').innerHTML=R.map(r=>`<button>${r[0]}<small>${r[1].toLocaleString('en-US')} N/m, ${r[2]} kg</small></button>`).join('');
-$('th').innerHTML=T.map(c=>`<button><span style="display:inline-flex;vertical-align:-3px;margin-right:8px">${[3,4,5].map(i=>`<i style="width:14px;height:16px;background:${c[i]}"></i>`).join('')}</span>${c[0]}</button>`).join('');
-[...$('fp').children].forEach((q,i)=>q.addEventListener('click',()=>{const f=F[i];Object.assign(st,{k:f[1],m:1,b:0,c:1,L:f[2],o:f[3],q:f[4]});start()}));
-[...$('rp').children].forEach((q,i)=>q.addEventListener('click',()=>{Object.assign(st,{k:R[i][1],m:R[i][2],c:1,b:0});start()}));
-[...$('th').children].forEach((q,i)=>q.addEventListener('click',()=>theme(i,true)));
+function start(force){label();plan();trail=[[0,hue]];if(still&&!force){run=false;t=end();draw();btn();return}t=0;draw();go()}
+const paint=()=>document.documentElement.style.setProperty('--trail',col(hue,0));
+function theme(i,save){th=i;const c=T[i],r=document.documentElement.style;r.setProperty('--bg',c[1]);r.setProperty('--ink',c[2]);paint();[...$('th').children].forEach((q,j)=>q.classList.toggle('on',i===j));if(save){try{localStorage.setItem('springBg',i)}catch(e){}draw()}}
+const row=(id,a,f)=>{$(id).innerHTML=a.map(v=>`<button>${v[0]}</button>`).join('');[...$(id).children].forEach((q,i)=>q.addEventListener('click',()=>f(a[i],i)))};
+row('fp',F,f=>{Object.assign(st,{k:f[1],m:1,A:.3,b:0,L:f[2],o:f[3],q:f[4]});start()});
+row('rp',R,f=>{Object.assign(st,{k:f[1],m:f[2],A:.3,b:0,L:1,o:0,q:0});start()});
+row('th',T,(_,i)=>theme(i,true));
 const on=(i,f)=>$(i).addEventListener('input',e=>{f(+e.target.value);start()});
-on('k',v=>st.k=up(KM,v));on('m',v=>st.m=up(MM,v));on('a',v=>st.A=v);on('b',v=>st.b=v);on('c',v=>st.c=v);on('g',v=>st.g=v);on('l',v=>st.L=v);on('o',v=>st.o=v);on('q',v=>st.q=v);
+on('k',v=>st.k=up(KM,v));on('m',v=>st.m=up(MM,v));on('b',v=>st.b=v);
 $('s').addEventListener('input',e=>{st.s=+e.target.value;label()});
+$('hue').addEventListener('input',e=>{hue=+e.target.value;paint();if(t>=end()||!t)trail=[[0,hue]];else if(trail.at(-1)[0]===t)trail.at(-1)[1]=hue;else trail.push([t,hue]);draw()});
 $('again').addEventListener('click',()=>start(true));
 $('play').addEventListener('click',()=>{if(run){run=false;btn()}else if(t>=end())start(true);else go()});
-$('rnd').addEventListener('click',()=>{const r=a=>a[Math.floor(Math.random()*a.length)];Object.assign(st,{k:r([2,3,4,5,6,7,8,9,10,11,12])**2,m:1,c:1,b:0,L:r([2,3,4,5,6,7,8]),o:r([0,0,.3,.6,1]),q:r([0,0,2,3,5])});start()});
-$('save').addEventListener('click',()=>{const a=document.createElement('a');a.download='spring-flower.png';a.href=$('fl').toDataURL('image/png');a.click()});
 const move=e=>{if(!drag)return;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('sp').getScreenCTM().inverse());st.A=Math.round(Math.max(-.3,Math.min(.3,(q.y-170)/330))*100)/100||.01;t=0;label();plan();draw()};
 $('mass').addEventListener('pointerdown',e=>{drag=true;run=false;btn();$('mass').setPointerCapture(e.pointerId);move(e)});
 $('mass').addEventListener('pointermove',move);
 for(const v of['pointerup','pointercancel'])$('mass').addEventListener(v,()=>{if(!drag)return;drag=false;if(Math.abs(st.A)<.05)st.A=st.A<0?-.05:.05;start(true)});
-let sv=0;try{sv=+localStorage.getItem('springTheme')||0}catch(e){}
+let sv=0;try{sv=+localStorage.getItem('springBg')||0}catch(e){}
 theme(T[sv]?sv:0);start();
 }</script></body></html>
