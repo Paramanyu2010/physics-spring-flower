@@ -16,6 +16,7 @@ svg{display:block;width:100%}svg text{font:400 14px "Nunito Sans",system-ui,sans
 .btn{display:flex;flex-wrap:wrap;gap:8px}
 button{font:400 15px "Nunito Sans",system-ui,sans-serif;min-height:44px;padding:4px 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--ink)}button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:14px}.pick b{font-size:14px}.pick .btn{gap:6px}.pick button{padding:4px 12px;font-size:14.5px}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,2fr);gap:8px 24px;align-items:center;margin-top:14px}
 canvas{display:block;width:100%;max-width:56vh;aspect-ratio:1;margin:auto}
 #sp{max-height:50vh}.gr{display:grid;gap:18px}
@@ -28,11 +29,11 @@ label{display:flex;justify-content:space-between;gap:8px;font-weight:700}input{w
 #hue::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--trail);border:3px solid var(--ink);cursor:pointer}
 details{border-top:1px solid var(--line);margin-top:22px}details+details{margin-top:0}details:last-of-type{border-bottom:1px solid var(--line)}
 summary{font:500 18px Fredoka,system-ui,sans-serif;padding:12px 0;cursor:pointer}details>div{padding-bottom:18px}details p+p{margin-top:10px}
-@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}.gr{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gr text{font-size:22px}}
+@media(max-width:640px){.pick{grid-template-columns:minmax(0,1fr);gap:4px}.pick .btn{flex-wrap:nowrap;overflow-x:auto;padding:4px 0 8px}.pick button{flex:none}.stage{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}.gr{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gr text{font-size:22px}}
 </style></head><body><main>
 <h1>A spring that draws flowers</h1>
-<p>Drag the weight and let go, or pick a flower to see a different pattern.</p>
-<div class="btn" id="fp" style="margin-top:14px"></div>
+<p>Drag the weight and let go, or pick a flower below.</p>
+<div class="pick"><b>Patterns</b><div class="btn" id="fp"></div><b>Real flowers</b><div class="btn" id="fr"></div></div>
 <div class="stage">
 <svg id="sp" viewBox="0 0 160 330" role="img" aria-label="A weight hanging on a spring. Drag it up or down.">
 <path d="M35 14H125" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
@@ -53,7 +54,7 @@ summary{font:500 18px Fredoka,system-ui,sans-serif;padding:12px 0;cursor:pointer
 <details><summary>More options</summary><div>
 <div class="ctl">
 <div><label for="m">Mass <span id="mv"></span></label><input type="range" id="m" min="0" max="1" step="0.001"></div>
-<div><label for="b">Friction <span id="bv"></span></label><input type="range" id="b" min="0" max="0.3" step="0.02"></div>
+<div><label for="b">Friction <span id="bv"></span></label><input type="range" id="b" min="0" max="0.5" step="0.1"></div>
 <div><label for="s">Speed <span id="sv"></span></label><input type="range" id="s" min="0.25" max="2" step="0.25"></div>
 </div>
 <h2>Try a real spring</h2><div class="btn" id="rp"></div>
@@ -62,47 +63,63 @@ summary{font:500 18px Fredoka,system-ui,sans-serif;padding:12px 0;cursor:pointer
 </div></details>
 <details><summary>How it works</summary><div>
 <p>A spring bounces as x = A cos(ωt), where ω = √(k/m). Use x as the radius and turn the page 1 radian per second, and you get r = A cos(nθ), a rose curve. When n is odd it has n petals. When n is even it has 2n.</p>
+<p>Real flowers can vary, so the bigger petal counts are typical numbers.</p>
 <p>The shaded area under the force line is ∫kx dx = ½kx², the energy stored in the spring.</p>
 </div></details>
 </main>
 <script>{
 const $=i=>document.getElementById(i),pi=Math.PI;
-// name, k in N/m, layers, open center, second spring
-const F=[['Simple',9,1,0,0],['Clover',4,1,0,0],['Daisy',169,1,0,0],['Layered',25,4,0,0],['Orchid',9,4,.4,2],['Lace',25,2,0,3],['Never closes',7.3,1,0,0]];
+// name, k in N/m, layers, open center, second spring, how much inner layers shrink, caption
+const F=[['Simple',9,1,0,0],['Layered',25,4,0,0],['Dahlia',64,7,0,0],['Sunburst',256,5,.6,0],['Ruffle',9,4,.4,2],['Lace',25,4,0,3],['Snowflake',36,3,.3,5],['Never closes',7.3,1,0,0]];
+const G=[['Trillium',9,1,0,0,.8,'A trillium has 3 petals, so the spring bounces 3 times per turn.'],
+['Evening primrose',4,1,0,0,.8,'An evening primrose has 4 petals. 2 is even, so 2 bounces per turn make 4.'],
+['Wild rose',25,1,0,0,.8,'A wild rose has 5 petals, so the spring bounces 5 times per turn.'],
+['Lily',9,2,0,0,.12,'A lily has 3 petals and 3 sepals that look alike, so this is two 3-petal curves.'],
+['Starflower',49,1,0,0,.8,'A starflower usually has 7 petals, so the spring bounces 7 times per turn.'],
+['Mountain avens',16,1,0,0,.8,'A mountain avens usually has 8 petals. 4 is even, so 4 bounces per turn make 8.'],
+['Corn marigold',169,1,0,0,.8,'A corn marigold often has about 13 petals, so the spring bounces 13 times per turn.'],
+['Shasta daisy',441,1,0,0,.8,'A Shasta daisy often has about 21 petals, so the spring bounces 21 times per turn.']];
 // name, k in N/m, mass in kg
 const R=[['Slinky',1,.25],['My lab spring',23.2,.5],['My lab rubber band',52.9,.5],['Bungee cord',80,70],['Trampoline',5000,60],['Car suspension',25000,350]];
 // name, background, ink, trail lightness
 const T=[['Cream','#fbf8f3','#33293a',48],['White','#ffffff','#222222',48],['Sage','#e9efe6','#26382c',42],['Night','#1f1b2b','#ece7f2',70]];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const st={k:9,m:1,A:.3,b:0,L:1,o:0,q:0,s:1};
+const st={k:9,m:1,A:.3,b:0,L:1,o:0,q:0,s:1,d:.8};
+let cur=F[0],base=0,du=1;
 let th=0,hue=335,trail=[[0,335]],t=0,run=false,drag=false,last=0,lay=[];
 const w=()=>Math.sqrt(st.k/st.m),whole=()=>Math.abs(w()-Math.round(w()))<.002&&w()>.5;
 const osc=(W,u)=>{const b=Math.min(st.b,W*.9);if(!b)return Math.cos(W*u);const d=Math.sqrt(W*W-b*b);return Math.exp(-b*u)*(Math.cos(d*u)+b/d*Math.sin(d*u))};
 const X=u=>st.A*osc(w(),u);
 const pen=u=>(Math.abs(st.A)*st.o+X(u)+(st.q?st.A*.35*osc(w()*st.q,u):0))/(.3*(1+st.o+(st.q?.35:0)))*425;
-const end=()=>st.b?8*pi:whole()?(Math.round(w())%2===1&&!st.o&&st.q!==2?pi:2*pi):w()>25?2*pi:12*pi;
+const end=()=>st.b?5/st.b:whole()?(Math.round(w())%2===1&&!st.o&&st.q!==2?pi:2*pi):w()>25?2*pi:12*pi;
+const roll=()=>!st.b&&!whole();
 const sig=v=>+v.toPrecision(2),KM=[1,40000],MM=[.1,500];
 const up=(r,s)=>sig(r[0]*(r[1]/r[0])**s),dn=(r,v)=>Math.log(v/r[0])/Math.log(r[1]/r[0]);
 const col=(h,f)=>`hsl(${h},50%,${T[th][3]+f*14}%)`;
 const cx=$('fl').getContext('2d');
+let M=0,rot=[];
+const add=i=>{const u=i*du,v=pen(u);lay.forEach((q,j)=>{const f=1-j*st.d/st.L,a=rot[j];q.push([v*f*Math.cos(u+a),-v*f*Math.sin(u+a)])})};
 function plan(){
- const n=w(),E=end(),N=Math.min(9000,Math.ceil(E*Math.max(40,n*Math.max(1,st.q)*7))),P=whole()?(st.o||Math.round(n)%2?1:2)*Math.round(n):n,r=[];
- for(let i=0;i<=N;i++)r.push([i/N*E,pen(i/N*E)]);
- lay=Array.from({length:st.L},(_,j)=>{const f=1-j*.8/st.L,a=j*pi/P;return r.map(([u,v])=>[v*f*Math.cos(u+a),-v*f*Math.sin(u+a)])});
+ const n=w(),E=end(),P=whole()?(st.o||Math.round(n)%2?1:2)*Math.round(n):n;
+ M=Math.min(9000,Math.ceil(E*Math.max(40,n*Math.max(1,st.q)*8)));du=E/M;base=0;
+ rot=Array.from({length:st.L},(_,j)=>j*pi/P);lay=rot.map(()=>[]);for(let i=0;i<=M;i++)add(i);
 }
 function flower(){
- const c=T[th],E=end(),done=t>=E-1e-6,M=lay[0].length-1,at=u=>Math.floor(M*Math.min(1,u/E)),p=Math.max(1,at(t));
+ const c=T[th],R=roll(),done=t>=end()-1e-6,p=R?Math.floor(t/du):Math.min(M,Math.floor(t/du+1e-6)),lo=R?Math.max(0,p-M):0;
+ while(base+lay[0].length<=p)add(base+lay[0].length);
+ if(lay[0].length>3*M){const k=lo-base;lay.forEach(q=>q.splice(0,k));base=lo}
+ while(R&&trail.length>1&&trail[1][0]/du<=lo)trail.shift();
  cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,900,900);cx.translate(450,450);cx.lineJoin=cx.lineCap='round';
  cx.strokeStyle=c[2];cx.globalAlpha=.12;cx.lineWidth=2;
  for(const r of[212,425]){cx.beginPath();cx.arc(0,0,r,0,2*pi);cx.stroke()}
  cx.beginPath();cx.moveTo(-440,0);cx.lineTo(440,0);cx.moveTo(0,-440);cx.lineTo(0,440);cx.stroke();
- lay.forEach((q,j)=>{const f=st.L>1?j/(st.L-1):0;
-  trail.forEach(([u,h],i)=>{const a=at(u),z=Math.min(p,i+1<trail.length?at(trail[i+1][0]):M);if(z<=a)return;
-   cx.beginPath();cx.moveTo(q[a][0],q[a][1]);for(let n=a+1;n<=z;n++)cx.lineTo(q[n][0],q[n][1]);
+ lay.forEach((q,j)=>{const f=st.L>1&&st.d>.5?j/(st.L-1):0;
+  trail.forEach(([u,h],i)=>{const a=Math.max(lo,Math.floor(u/du)),z=Math.min(p,i+1<trail.length?Math.floor(trail[i+1][0]/du):p);if(z<=a)return;
+   cx.beginPath();cx.moveTo(...q[a-base]);for(let n=a+1;n<=z;n++)cx.lineTo(q[n-base][0],q[n-base][1]);
    cx.strokeStyle=cx.fillStyle=col(h,f);
    if(done&&trail.length===1&&whole()&&!st.b){cx.globalAlpha=.1;cx.fill()}
-   cx.globalAlpha=1;cx.lineWidth=4;cx.stroke()})});
- if(!done){const v=pen(t),x=v*Math.cos(t),y=-v*Math.sin(t);cx.strokeStyle=cx.fillStyle=c[2];cx.globalAlpha=.4;cx.lineWidth=2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(x,y);cx.stroke();cx.globalAlpha=1;cx.beginPath();cx.arc(x,y,10,0,2*pi);cx.fill()}
+   cx.globalAlpha=1;cx.lineWidth=st.L>4?3:4;cx.stroke()})});
+ const v=pen(t),x=v*Math.cos(t),y=-v*Math.sin(t);cx.strokeStyle=cx.fillStyle=c[2];cx.globalAlpha=.4;cx.lineWidth=2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(x,y);cx.stroke();cx.globalAlpha=1;cx.beginPath();cx.arc(x,y,10,0,2*pi);cx.fill();
 }
 function draw(){
  const x=X(t),y=170+x*330,bot=y-24;
@@ -119,26 +136,25 @@ function label(){
  $('k').value=dn(KM,st.k);$('m').value=dn(MM,st.m);$('b').value=st.b;$('s').value=st.s;
  $('kv').textContent=st.k.toLocaleString('en-US')+' N/m';$('mv').textContent=st.m+' kg';$('bv').textContent=st.b?st.b.toFixed(2):'off';$('sv').textContent=st.s+'×';
  $('eq').textContent=st.b?'Friction shrinks every bounce':`r = ${st.o?(A*st.o).toFixed(2)+op:neg?'−':''}${A.toFixed(2)} cos(${e?(N===1?'':N):n.toFixed(2)}θ)${st.q?op+(A*.35).toFixed(2)+` cos(${e?N*st.q:(n*st.q).toFixed(2)}θ)`:''}`;
- $('say').textContent=st.b?'The pen spirals in as the spring loses energy.':n>25?`${n.toFixed(0)} bounces per turn. Add mass to slow it down.`:!e?`${n.toFixed(2)} bounces per turn, so the petals keep shifting.`:st.o||st.q||st.L>1?`${N} bounces per turn`+(st.L>1?`, repeated in ${st.L} layers`:'')+(st.q?', plus a small faster spring.':'.'):N===1?'One bounce per turn makes a circle.':`${N} bounces per turn makes ${N%2?N:2*N} petals.`;
- [...$('fp').children].forEach((q,i)=>{const f=F[i];q.classList.toggle('on',st.k===f[1]&&st.m===1&&!st.b&&st.L===f[2]&&st.o===f[3]&&st.q===f[4])});
- [...$('rp').children].forEach((q,i)=>q.classList.toggle('on',st.k===R[i][1]&&st.m===R[i][2]));
+ $('say').textContent=cur&&cur[6]?cur[6]:st.b?'The pen spirals in as the spring loses energy.':n>25?`${n.toFixed(0)} bounces per turn. Add mass to slow it down.`:!e?`${n.toFixed(2)} bounces per turn, so the petals keep shifting.`:st.o||st.q||st.L>1?`${N} bounces per turn`+(st.L>1?`, repeated in ${st.L} layers`:'')+(st.q?', plus a small faster spring.':'.'):N===1?'One bounce per turn makes a circle.':`${N} bounces per turn makes ${N%2?N:2*N} petals.`;
+ for(const[id,a]of[['fp',F],['fr',G],['rp',R]])[...$(id).children].forEach((q,i)=>q.classList.toggle('on',a[i]===cur));
 }
 const btn=()=>$('play').textContent=run?'Pause':'Play';
-function tick(now){if(!run)return;t+=Math.min(.05,(now-last)/1000)*st.s;last=now;if(t>=end()){t=end();run=false;btn()}draw();if(run)requestAnimationFrame(tick)}
+function tick(now){if(!run)return;t+=Math.min(.05,(now-last)/1000)*st.s;last=now;draw();requestAnimationFrame(tick)}
 function go(){if(!run){run=true;last=performance.now();requestAnimationFrame(tick)}btn()}
 function start(force){label();plan();trail=[[0,hue]];if(still&&!force){run=false;t=end();draw();btn();return}t=0;draw();go()}
 const paint=()=>document.documentElement.style.setProperty('--trail',col(hue,0));
 function theme(i,save){th=i;const c=T[i],r=document.documentElement.style;r.setProperty('--bg',c[1]);r.setProperty('--ink',c[2]);paint();[...$('th').children].forEach((q,j)=>q.classList.toggle('on',i===j));if(save){try{localStorage.setItem('springBg',i)}catch(e){}draw()}}
 const row=(id,a,f)=>{$(id).innerHTML=a.map(v=>`<button>${v[0]}</button>`).join('');[...$(id).children].forEach((q,i)=>q.addEventListener('click',()=>f(a[i],i)))};
-row('fp',F,f=>{Object.assign(st,{k:f[1],m:1,A:.3,b:0,L:f[2],o:f[3],q:f[4]});start()});
-row('rp',R,f=>{Object.assign(st,{k:f[1],m:f[2],A:.3,b:0,L:1,o:0,q:0});start()});
+for(const[id,a]of[['fp',F],['fr',G]])row(id,a,f=>{cur=f;Object.assign(st,{k:f[1],m:1,A:.3,b:0,L:f[2],o:f[3],q:f[4],d:f[5]||.8});start()});
+row('rp',R,f=>{cur=f;Object.assign(st,{k:f[1],m:f[2],A:.3,b:0,L:1,o:0,q:0});start()});
 row('th',T,(_,i)=>theme(i,true));
-const on=(i,f)=>$(i).addEventListener('input',e=>{f(+e.target.value);start()});
+const on=(i,f)=>$(i).addEventListener('input',e=>{f(+e.target.value);cur=null;start()});
 on('k',v=>st.k=up(KM,v));on('m',v=>st.m=up(MM,v));on('b',v=>st.b=v);
 $('s').addEventListener('input',e=>{st.s=+e.target.value;label()});
-$('hue').addEventListener('input',e=>{hue=+e.target.value;paint();if(t>=end()||!t)trail=[[0,hue]];else if(trail.at(-1)[0]===t)trail.at(-1)[1]=hue;else trail.push([t,hue]);draw()});
+$('hue').addEventListener('input',e=>{hue=+e.target.value;paint();if(!roll()&&t>=end()||!t)trail=[[0,hue]];else if(trail.at(-1)[0]===t)trail.at(-1)[1]=hue;else trail.push([t,hue]);draw()});
 $('again').addEventListener('click',()=>start(true));
-$('play').addEventListener('click',()=>{if(run){run=false;btn()}else if(t>=end())start(true);else go()});
+$('play').addEventListener('click',()=>{if(run){run=false;btn()}else go()});
 const move=e=>{if(!drag)return;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('sp').getScreenCTM().inverse());st.A=Math.round(Math.max(-.3,Math.min(.3,(q.y-170)/330))*100)/100||.01;t=0;label();plan();draw()};
 $('mass').addEventListener('pointerdown',e=>{drag=true;run=false;btn();$('mass').setPointerCapture(e.pointerId);move(e)});
 $('mass').addEventListener('pointermove',move);
